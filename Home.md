@@ -13,3 +13,4 @@ Despite its promise, GARI was ultimately shelved when persistent inaccuracies re
 ## Image→Image Normalization + OCR
 
 ## Multitask Image→Image + OCR
+This approach is based on the work presented during the 31st ACM International Conference on Multimedia by Ying Yang et al. entitled "A Multitask Framework for Graffiti-to-Image Translation". You can access their paper [here](https://doi.org/10.1145/3581783.3612589).
