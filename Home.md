@@ -9,7 +9,6 @@ Despite its promise, GARI was ultimately shelved when persistent inaccuracies re
 # Approaches 
 
 ## End‑to‑end Image→Text using CRNN-CTC Network
-## CRNN‑CTC Pipeline for Graffiti OCR
 
 1. **Convolutional Feature Extraction**
    The input image passes through a stack of `Conv2D` + `ReLU` + `MaxPool` layers. This CNN block learns to accentuate strokes, textures, and contours, producing a set of spatial feature maps.
