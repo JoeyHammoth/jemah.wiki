@@ -9,6 +9,24 @@ Despite its promise, GARI was ultimately shelved when persistent inaccuracies re
 # Approaches 
 
 ## End‑to‑end Image→Text using CRNN-CTC Network
+## CRNN‑CTC Pipeline for Graffiti OCR
+
+1. **Convolutional Feature Extraction**
+   The input image passes through a stack of `Conv2D` + `ReLU` + `MaxPool` layers. This CNN block learns to accentuate strokes, textures, and contours, producing a set of spatial feature maps.
+
+2. **Map‑to‑Sequence Conversion**
+   We “squeeze” the feature maps along their height dimension, collapsing each vertical column into a single feature vector. That gives us a sequence of length **W** (the width of the original feature map), shaped as `(time-steps, batch, feature-dim)`.
+
+3. **Bidirectional Sequence Modeling**
+   Two layers of **BiLSTM** process this sequence. By reading both left‑to‑right and right‑to‑left, the network captures contextual information across the entire graffiti line.
+
+4. **Character Prediction with CTC**
+   A fully connected layer projects each LSTM output to logits over the alphabet plus a “blank” token. We train with **Connectionist Temporal Classification (CTC)** loss, which aligns the variable‑length network outputs to the ground‑truth text without needing individual character bounding boxes.
+
+5. **Decoding**
+   At inference time, we apply either **greedy** or **beam‑search** CTC decoding to convert the network’s logits into the most likely character sequence.
+
+> This end‑to‑end architecture learns to read unsegmented graffiti directly from pixels to text.
 
 ## Image→Image Normalization + OCR
 
