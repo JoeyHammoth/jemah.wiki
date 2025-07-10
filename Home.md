@@ -48,7 +48,34 @@ Despite its promise, GARI was ultimately shelved when persistent inaccuracies re
    * **Linear + CTC Loss** predicts character‑plus‑blank logits
    * **CTC Decoding** (greedy or beam search) yields the final text string.
 
-This three‑stage approach first normalizes style, then pinpoints letter regions, and finally performs end‑to‑end OCR on the cleaned, segmented image.
+> This three‑stage approach first normalizes style, then pinpoints letter regions, and finally performs end‑to‑end OCR on the cleaned, segmented image.
 
 ## Multitask Image→Image + OCR
-This approach is based on the work presented during the 31st ACM International Conference on Multimedia by Ying Yang et al. entitled "A Multitask Framework for Graffiti-to-Image Translation". You can access their paper [here](https://doi.org/10.1145/3581783.3612589).
+1. **Shared Feature Encoding**
+   A single CNN backbone (e.g., ResNet or the encoder portion of a U‑Net) processes the input graffiti image and extracts high‑level feature maps that capture both style and shape information.
+
+2. **Multi‑Task Decoding**
+   The shared features are fed into three parallel heads:
+
+   * **Style‑Normalization Decoder**
+     Cleans up the graffiti into a plain‑font text image, using the same reconstruction + adversarial training as before.
+   * **Segmentation Decoder**
+     (e.g., a U‑Net or DeepLab mask head) Produces a pixel‑precise letter mask—either binary or per‑character—trained with cross‑entropy or Dice loss to highlight each glyph’s boundary.
+   * **Style Classification Head**
+     A fully connected layer + softmax that assigns the graffiti to style categories (e.g., wildstyle, bubble letters, stencil).
+
+3. **Fused Text Image Creation**
+   The outputs of the Style‑Normalization and Segmentation decoders are combined into a single “normalized text image” with crisp, clean letters isolated against a blank background.
+
+4. **End‑to‑End OCR with CRNN‑CTC**
+   This fused image is then passed through the CRNN‑CTC network described earlier:
+
+   * **CNN** for stroke and contour features
+   * **Map‑to‑Sequence** to convert spatial maps into a temporal sequence
+   * **BiLSTM** layers for bidirectional context
+   * **Linear + CTC Loss** for character‑plus‑blank logits
+   * **CTC Decoding** (greedy or beam search) to produce the final text transcription
+
+By sharing a single encoder and branching into three specialized decoders, this multitask approach simultaneously normalizes style, segments letters, classifies graffiti style, and then reads the text end‑to‑end.
+
+> This approach is based on the work presented during the 31st ACM International Conference on Multimedia by Ying Yang et al. entitled "A Multitask Framework for Graffiti-to-Image Translation". You can access their paper [here](https://doi.org/10.1145/3581783.3612589).
