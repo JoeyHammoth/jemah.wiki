@@ -29,5 +29,26 @@ Despite its promise, GARI was ultimately shelved when persistent inaccuracies re
 
 ## Image→Image Normalization + OCR
 
+1. **Style Normalization**
+   A Style‑Normalization Network (e.g., Pix2Pix U‑Net or a conditional GAN) takes the colorful, complex graffiti input and “cleans” it into a simplified, plain‑font text image. It’s trained with a combination of reconstruction loss (to match ground‑truth plain text) and adversarial loss (to encourage realism).
+
+2. **Text Mask Generation**
+   A Semantic Segmentation Decoder processes the normalized image and outputs either:
+
+   * **Binary mask**: one channel indicating “text vs. background,” or
+   * **Per‑character mask**: multiple channels, one per character class.
+     This module is trained with cross‑entropy (for multi‑class) or Dice loss (for mask overlap), highlighting exactly where each letter appears.
+
+3. **CRNN‑CTC Recognition**
+   The segmented (masked) image is fed into the same CRNN‑CTC network described earlier:
+
+   * **CNN** extracts stroke and contour feature maps
+   * **Map‑to‑Sequence** squeezes those maps into a time‑step sequence
+   * **BiLSTM** layers capture context in both directions
+   * **Linear + CTC Loss** predicts character‑plus‑blank logits
+   * **CTC Decoding** (greedy or beam search) yields the final text string.
+
+This three‑stage approach first normalizes style, then pinpoints letter regions, and finally performs end‑to‑end OCR on the cleaned, segmented image.
+
 ## Multitask Image→Image + OCR
 This approach is based on the work presented during the 31st ACM International Conference on Multimedia by Ying Yang et al. entitled "A Multitask Framework for Graffiti-to-Image Translation". You can access their paper [here](https://doi.org/10.1145/3581783.3612589).
